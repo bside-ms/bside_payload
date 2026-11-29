@@ -85,10 +85,7 @@ Today the website fetches redirects at **image build**.
 
 ### B3. CMS admin copy (German)
 
-- [ ] Page `bside`: intro and four tiles come from global **Über die B-Side**; body blocks are this page.
-- [ ] Locale hint: DE and EN layouts are separate. Publish the language you edited.
-- [ ] Distinguish **Live-Seite** vs **Vorschau**.
-- [ ] Redirects collection: replace “needs frontend restart” with “live within a minute” after B2.
+- [x] Redirects collection: replace “needs frontend restart” with “live within a minute” after B2. (Hint text is in CMS PR `feat/redirect-status`.)
 
 ---
 
@@ -101,27 +98,20 @@ Assume a sibling checkout (`bside_website` next to `bside_payload`). No personal
 - [ ] Website: `NEXT_PUBLIC_PAYLOAD_URL=${PAYLOAD_URL}`, `PAYLOAD_API_COLLECTION=api-users`, matching `EXAMPLE_REVALIDATION_KEY`, comment unused `PREVIEW_TOKEN`.
 - [ ] This repo: `REVALIDATION_KEY=EXAMPLE_REVALIDATION_KEY` in `.env.skel`.
 
-### C2. Boot docs and types sync
-
-- [ ] Document in both `AGENTS.md` + README: `docker compose up -d` then `yarn dev` on 3000; website `npm run dev` on 3001.
-- [ ] Document that admin login needs Keycloak (`CLIENT_SECRET`). Empty secret means no admin UI.
-- [ ] Document that `/kultur`, `/quartier`, `/bside/kollektiv` 404 on an empty local DB.
-- [ ] Add `yarn sync:types`: `generate:types`, copy to `../bside_website/types/payload/payload-types.ts` if that path exists, otherwise print the GitHub target.
-
 ### C3. Small CI hygiene
 
-- [ ] Both workflows: `actions/checkout@v4`.
-- [ ] Website CI: add `npm run tsc`.
+- [x] Both workflows: `actions/checkout@v4`.
+- [x] Website CI: add `npm run tsc`.
 - [ ] Optional: rename `docker-image.yml`. Image builds move to Actions under G0.
 
 ### C4. Independent OrbStack compose (no Node on the host)
 
 Not the production Dockerfiles. Each repo keeps its own compose. Start the stacks separately. No shared project, no sibling build context.
 
-- [ ] This repo: `docker-compose.dev.yml` with Mongo (already in `docker-compose.yml`) plus Payload as `yarn dev` in `node:20`, port 3000, source bind-mounted, `node_modules` in a named volume.
-- [ ] Website repo: its own `docker-compose.dev.yml` with `npm run dev` in `node:20`, port 3001, same volume pattern. `PAYLOAD_URL=http://host.docker.internal:3000`.
-- [ ] Website may start alone. Pages 404 if the CMS stack is down.
-- [ ] Do not use the production image (Chrome, amd64, `next start`) for daily coding.
+- [x] This repo: `docker-compose.dev.yml` with Mongo (already in `docker-compose.yml`) plus Payload as `yarn dev` in `node:20`, port 3000, source bind-mounted, `node_modules` in a named volume.
+- [x] Website repo: its own `docker-compose.dev.yml` with `npm run dev` in `node:20`, port 3001, same volume pattern. `PAYLOAD_URL=http://host.docker.internal:3000`.
+- [x] Website may start alone. Pages 404 if the CMS stack is down.
+- [x] Do not use the production image (Chrome, amd64, `next start`) for daily coding.
 
 ---
 
@@ -131,18 +121,7 @@ Do this after A and B so the text matches how publish actually works.
 
 ### D1. Agent docs
 
-- [ ] Update both `AGENTS.md` files: revalidation flow, secrets, runtime redirects, event slug format, local boot.
-
-### D2. Editor handbook in the CMS
-
-A page **inside the admin**, German, linked from the nav. Not Confluence, not a public website page.
-
-- [ ] How the loop works: Speichern vs Veröffentlichen, Vorschau vs Live-Seite, a few seconds after publish, hard-reload.
-- [ ] Locales: DE and EN are separate. Publish the language you edited.
-- [ ] What lives where: Page `bside` vs global **Über die B-Side**, organisations vs circles vs events vs news, redirects, banner (`bannerId`).
-- [ ] Block catalog: every block slug editors can add, what it does, when to use it, image size hints (event 1080², circle 1280x720, etc.).
-- [ ] Tips: drafts, slugs / last-4 event URLs, circle names become kebab URLs, do not delete the three organisation docs, redirects are live without a website rebuild (after B2).
-- [ ] Keep B3 field-level hints. The handbook is the long version.
+- [x] Update both `AGENTS.md` files: revalidation flow, secrets, runtime redirects, event slug format, local boot.
 
 ---
 
@@ -152,9 +131,9 @@ Own PRs, after editors trust publish again. Never mix with A–D.
 
 ### E1. Payload patch on current Next 15
 
-- [ ] Bump `payload` and all `@payloadcms/*` from `3.68.1` to current 3.8x together.
-- [ ] Align website `@payloadcms/live-preview-react` with that version.
-- [ ] `yarn generate:types`, `yarn generate:importmap`, `yarn sync:types`.
+- [x] Bump `payload` and all `@payloadcms/*` from `3.68.1` to current 3.8x together.
+- [x] Align website `@payloadcms/live-preview-react` with that version.
+- [x] `yarn generate:types`, `yarn generate:importmap`, then copy the types into the website repo by hand.
 - [ ] Click through admin, Keycloak, draft/publish, media.
 
 Do **not** jump this app to Next 16 just because Payload templates did.
@@ -315,7 +294,7 @@ Public image: no `docker login` on the server.
 
 ### G5. Optional later
 
-- [ ] Shared types package only if `yarn sync:types` is still painful.
+- [ ] Shared types package only if copying `payload-types.ts` by hand is still painful.
 - [ ] CMS image build in GitHub Actions (website already moved; see G0).
 - [ ] Watchtower on `:latest`: do not do this.
 - [ ] Local password login: out of scope unless admin-onboarding is a real block.
@@ -346,9 +325,7 @@ Canonical detail lives in the [website ROADMAP G6](https://github.com/bside-ms/b
 3. A2 CMS hooks + website extra paths, then A3 server env
 4. B1 preview slugs (can ride with A2)
 5. B2 runtime redirects
-6. B3 + C + D1
-7. D2 editor handbook in the CMS (after A and B are live)
-8. E1 Payload bump
-9. F and the rest of G when someone has backup time
+6. E1 Payload bump
+7. F and the rest of G when someone has backup time
 
 Each step should be mergeable alone. A without B already helps the `/bside` publish complaint.
