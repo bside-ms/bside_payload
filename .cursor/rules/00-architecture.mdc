@@ -14,6 +14,6 @@ This repo is Payload 3 on Next.js 15 App Router. It is the backend for [bside-ms
 - Public `create` on `contact-forms` and `not-found-pages` is intentional.
 - Human login is Keycloak. Do not re-enable local passwords without a migration plan.
 - GitHub Actions on `main` pushes `bsidems/bside-cms`. Deploy with `docker compose up -d --pull always payload` so Mongo stays up. No live staging stack.
-- `REVALIDATION_KEY` is dead. Do not wire features to it.
+- `REVALIDATION_KEY` matches the website. Publish POSTs `/api/revalidate`. Do not bake the key into the image. A failed POST must not fail the save.
 - Website organisation landings hardcode Mongo ids for Kollektiv, Kultur, GmbH. Do not delete those docs.
-- CMS redirect edits go live only after a website rebuild.
+- CMS redirect edits are live on the website within about a minute. They are not baked into the website image.
