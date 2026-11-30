@@ -5,7 +5,7 @@ alwaysApply: true
 
 # B-Side CMS
 
-This repo is Payload 3 on Next.js 15 App Router. It is the backend for [bside-ms/bside_website](https://github.com/bside-ms/bside_website). Read `AGENTS.md` here and in the website repo before changing schema, access, env, or deploy.
+This repo is Payload 3 on Next.js 16 App Router. It is the backend for [bside-ms/bside_website](https://github.com/bside-ms/bside_website). Read `AGENTS.md` here and in the website repo before changing schema, access, env, or deploy.
 
 - REST only. GraphQL is disabled. Rich text is Slate, not Lexical.
 - Package manager is Yarn 4. Never commit `package-lock.json`.

@@ -16,7 +16,7 @@ services:
             - payload
 
     payload:
-        image: node:20
+        image: node:24.23.0
         working_dir: /app
         ports:
             - '3000:3000'
@@ -35,7 +35,7 @@ services:
             - payload_mongo
         networks:
             - payload
-        command: sh -c "corepack enable && if [ ! -x node_modules/.bin/next ]; then yarn install; fi && yarn dev -H 0.0.0.0"
+        command: sh -c "corepack enable && yarn install && yarn dev -H 0.0.0.0"
 
 networks:
     payload:

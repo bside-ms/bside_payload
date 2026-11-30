@@ -1,10 +1,8 @@
 # B-Side Payload CMS — Agent Guide
 
-This is the Content Management System for [b-side.ms](https://b-side.ms). It is Payload CMS **v3** on Next.js **15 App Router**, MongoDB, and Keycloak.
+This is the Content Management System for [b-side.ms](https://b-side.ms). It is Payload CMS **v3** on Next.js **16 App Router**, MongoDB, and Keycloak.
 
 Read this file before changing collections, access, plugins, env, Docker, or anything the public website consumes.
-
-Planned work lives in [ROADMAP.md](./ROADMAP.md). Implement it in small PRs, not as one change. Keep it in sync with the website copy.
 
 Sister frontend repo: [bside-ms/bside_website](https://github.com/bside-ms/bside_website). That repo has its own `AGENTS.md`. Treat the two as one system. The website never imports this package. It consumes the REST API and a copied `payload-types.ts`.
 
@@ -12,7 +10,7 @@ Sister frontend repo: [bside-ms/bside_website](https://github.com/bside-ms/bside
 
 - Admin UI: `https://cms.b-side.ms/admin` (local `http://localhost:3000/admin`)
 - REST API: `https://cms.b-side.ms/api/...`
-- `/` redirects to `/admin` (`src/middleware.ts`)
+- `/` redirects to `/admin` (`src/proxy.ts`, the Next 16 name for middleware)
 - GraphQL is **disabled** (`graphQL.disable: true`). Do not add GraphQL clients on the website.
 - Locales: `de` (default) and `en`, with fallback
 - Rich text: **Slate**, not Lexical
@@ -205,7 +203,7 @@ Compose still sets `PAYLOAD_CONFIG_PATH=/home/node/dist/payload.config.js`. That
 
 Local `docker-compose.yml` in this repo starts **Mongo only**. It does not run the CMS container.
 
-Dockerfile: Node 20 Alpine, Yarn 4 via corepack, `yarn build`, runtime copies `.next` + `node_modules`, `yarn start -p 3000`. Media is not copied into the image (`.dockerignore` excludes it); the volume must exist on the host.
+Dockerfile: Node Alpine, Yarn 4 via corepack, `yarn build`, runtime copies `.next` + `node_modules`, `yarn start -p 3000`. Media is not copied into the image (`.dockerignore` excludes it); the volume must exist on the host.
 
 ## Migrations
 
@@ -228,7 +226,8 @@ Do not use `db push` as a substitute for a migration if existing production docu
 ## Known traps
 
 - README says "Payload automatically runs migrations when the schema changes". Treat that as incomplete. Explicit migrations exist and matter for production data.
-- No `next.config` file is in this repo. Do not add one unless you know you need `withPayload` or image config. Verify against current Payload 3 generated layout before inventing one.
+- `next.config.ts` follows Payload's blank template (`withPayload`, Turbopack root). Keep it in sync with that template when you bump Payload.
+- Payload 3.80+ only supports Next `15.2.9+`, `15.3.9+`, `15.4.11+` within those minors, or `16.4.5+`. Next 15.5 is not supported. Check the peer range of `@payloadcms/next` before you bump Next.
 - Admin-generated files (`src/app/(payload)/layout.tsx`, `importMap.js`) say they can be overwritten. Prefer Payload generate commands over hand edits.
 - Publish not live in seconds: `REVALIDATION_KEY` must match the website, and the CMS log shows `[revalidateWebsite]` when the POST fails. The Payload save still succeeds.
 - Redirects are read by the website at request time. They are not part of the website image.
