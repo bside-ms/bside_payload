@@ -26,6 +26,7 @@ ARG CMS_URL
 ENV NEXT_PUBLIC_CMS_URL=${CMS_URL}
 
 COPY --from=builder /home/node/.next ./.next
+COPY --from=builder /home/node/next.config.ts ./next.config.ts
 COPY --from=builder /home/node/node_modules ./node_modules
 
 EXPOSE 3000
