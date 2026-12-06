@@ -1,4 +1,4 @@
-FROM node:20.10-alpine AS base
+FROM node:24.23.0-alpine AS base
 
 RUN corepack enable && corepack prepare yarn@4.9.2 --activate
 

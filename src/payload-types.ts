@@ -121,13 +121,10 @@ export interface Config {
     banner: BannerSelect<false> | BannerSelect<true>;
   };
   locale: 'de' | 'en';
-  user:
-    | (ApiUser & {
-        collection: 'api-users';
-      })
-    | (User & {
-        collection: 'users';
-      });
+  widgets: {
+    collections: CollectionsWidget;
+  };
+  user: ApiUser | User;
   jobs: {
     tasks: unknown;
     workflows: unknown;
@@ -941,9 +938,11 @@ export interface ApiUser {
   enableAPIKey?: boolean | null;
   apiKey?: string | null;
   apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  collection: 'api-users';
 }
 /**
- * Änderungen an den Redirects werden erst nach einem Neustart des Frontends sichtbar.
+ * Änderungen an Weiterleitungen sind nach dem Veröffentlichen innerhalb von 60 Sekunden live.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
@@ -953,10 +952,23 @@ export interface Redirect {
   from: string;
   to?: {
     type?: ('reference' | 'custom') | null;
-    reference?: {
-      relationTo: 'pages';
-      value: string | Page;
-    } | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: string | Event;
+        } | null)
+      | ({
+          relationTo: 'news';
+          value: string | News;
+        } | null)
+      | ({
+          relationTo: 'circles';
+          value: string | Circle;
+        } | null);
     url?: string | null;
   };
   updatedAt: string;
@@ -977,6 +989,7 @@ export interface User {
   sub?: string | null;
   updatedAt: string;
   createdAt: string;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1666,6 +1679,7 @@ export interface ApiUsersSelect<T extends boolean = true> {
   enableAPIKey?: T;
   apiKey?: T;
   apiKeyIndex?: T;
+  hasAPIKey?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2372,6 +2386,16 @@ export interface BannerSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collections_widget".
+ */
+export interface CollectionsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

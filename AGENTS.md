@@ -1,10 +1,8 @@
 # B-Side Payload CMS — Agent Guide
 
-This is the Content Management System for [b-side.ms](https://b-side.ms). It is Payload CMS **v3** on Next.js **15 App Router**, MongoDB, and Keycloak.
+This is the Content Management System for [b-side.ms](https://b-side.ms). It is Payload CMS **v3** on Next.js **16 App Router**, MongoDB, and Keycloak.
 
 Read this file before changing collections, access, plugins, env, Docker, or anything the public website consumes.
-
-Planned work lives in [ROADMAP.md](./ROADMAP.md). Implement it in small PRs, not as one change. Keep it in sync with the website copy.
 
 Sister frontend repo: [bside-ms/bside_website](https://github.com/bside-ms/bside_website). That repo has its own `AGENTS.md`. Treat the two as one system. The website never imports this package. It consumes the REST API and a copied `payload-types.ts`.
 
@@ -12,7 +10,7 @@ Sister frontend repo: [bside-ms/bside_website](https://github.com/bside-ms/bside
 
 - Admin UI: `https://cms.b-side.ms/admin` (local `http://localhost:3000/admin`)
 - REST API: `https://cms.b-side.ms/api/...`
-- `/` redirects to `/admin` (`src/middleware.ts`)
+- `/` redirects to `/admin` (`src/proxy.ts`, the Next 16 name for middleware)
 - GraphQL is **disabled** (`graphQL.disable: true`). Do not add GraphQL clients on the website.
 - Locales: `de` (default) and `en`, with fallback
 - Rich text: **Slate**, not Lexical
@@ -31,6 +29,12 @@ cp .env.skel .env
 docker compose up -d          # Mongo 4.4.6 on localhost:27017
 yarn install
 yarn dev                      # http://localhost:3000
+```
+
+Without Node on the host, one compose file starts Mongo and the CMS. The website has its own file and stays on port 3001. Ports stay fixed: this app 3000, website 3001.
+
+```bash
+docker compose -f docker-compose.dev.yml up   # http://localhost:3000
 ```
 
 After changing collections, globals, blocks, or custom admin components:
@@ -60,7 +64,7 @@ Collections in `src/payload.config.ts` (order is admin nav-ish, not load-bearing
 | `api-users` | `collections/Users/ApiUsers.ts` | admin | website preview key |
 | `contact-forms` | `collections/Administration/ContactForms.ts` | **public create** | website archives sent mails |
 | `not-found-pages` | `collections/Administration/NotFound.ts` | **public create** | website 404 logger |
-| `redirects` | plugin | admin | website Next redirects at **website build** time |
+| `redirects` | plugin | admin | website reads them at request time (`middleware.ts`, about 60s) |
 
 Globals:
 
@@ -107,7 +111,7 @@ Not every collection allows every block. Circles omit `slider`. Organisations ad
 
 Live preview URLs use `NEXT_PUBLIC_SITE_URL` + locale prefix.
 
-Website event/news URLs are `{last4OfMongoId}-{kebabCase(slug|title)}`. `createNewsSlug` in this repo matches that. `createEventSlug` in this repo does **not** prefix the last-4 id when a slug exists. If you touch event slugs, align both repos and keep old URLs working on the website (`createEventSlugOld`).
+Website event/news URLs are `{last4OfMongoId}-{kebabCase(slug|title)}`. `createNewsSlug` and `createEventSlug` in this repo both write `{id.slice(-4)}-{kebabCase(slug || title)}`. If you touch event slugs, keep old URLs working on the website (`createEventSlugOld`).
 
 `identifier` on events/news is an `afterRead` hook returning `id.slice(-4)`. It is not written in `beforeChange`. Do not assume `where[identifier][equals=...]` queries stored documents.
 
@@ -140,9 +144,9 @@ Website organisation ids (production Mongo):
 
 Do not delete or recreate those docs casually.
 
-Redirect edits are visible on the website only after a **website image rebuild**. The admin description already says so. There is no CMS webhook that revalidates Next.
+On publish, `src/utilities/revalidateWebsite.ts` calls `POST ${NEXT_PUBLIC_SITE_URL}/api/revalidate` with the header `x-revalidation-key`. The body may include extra paths (page breadcrumb, event/news slug, circle kebab name). The website always revalidates its core set and expands `/en`. Draft-only saves are skipped. Globals have no drafts, so every save revalidates. A missing key, a non-2xx answer, or a website that is down is logged as `[revalidateWebsite]` and does not fail the Payload save. Do not bake `REVALIDATION_KEY` into the CMS image.
 
-Website A1 is live (`POST https://b-side.ms/api/revalidate`, header `x-revalidation-key`). A2 wires this key. Do not bake it into the CMS image. Do not start A2 in the G0 Hub-cutover PR.
+Redirect edits are live on the website within about a minute. `middleware.ts` reads them at request time. A website image rebuild is not required.
 
 ## Env vars
 
@@ -155,7 +159,7 @@ Website A1 is live (`POST https://b-side.ms/api/revalidate`, header `x-revalidat
 | `COOKIE_DOMAIN` | production `cms.b-side.ms` |
 | `NEXT_PUBLIC_OAUTH_SERVER` | Keycloak realm URL |
 | `CLIENT_ID` / `CLIENT_SECRET` | Keycloak client `payload` |
-| `REVALIDATION_KEY` | same secret as website `website.env`. Website A1 is live. A2 will POST `/api/revalidate` with header `x-revalidation-key`. Do not bake into the image. |
+| `REVALIDATION_KEY` | same secret as website `website.env`. Sent as `x-revalidation-key` on publish. Runtime only, not a Docker build-arg. |
 | `TZ` | `Europe/Berlin` |
 
 `NEXT_PUBLIC_CMS_URL` must be passed as a Docker build-arg. Runtime-only changes will not fix OAuth callback / client bundle values.
@@ -199,7 +203,7 @@ Compose still sets `PAYLOAD_CONFIG_PATH=/home/node/dist/payload.config.js`. That
 
 Local `docker-compose.yml` in this repo starts **Mongo only**. It does not run the CMS container.
 
-Dockerfile: Node 20 Alpine, Yarn 4 via corepack, `yarn build`, runtime copies `.next` + `node_modules`, `yarn start -p 3000`. Media is not copied into the image (`.dockerignore` excludes it); the volume must exist on the host.
+Dockerfile: Node Alpine, Yarn 4 via corepack, `yarn build`, runtime copies `.next` + `node_modules`, `yarn start -p 3000`. Media is not copied into the image (`.dockerignore` excludes it); the volume must exist on the host.
 
 ## Migrations
 
@@ -222,7 +226,8 @@ Do not use `db push` as a substitute for a migration if existing production docu
 ## Known traps
 
 - README says "Payload automatically runs migrations when the schema changes". Treat that as incomplete. Explicit migrations exist and matter for production data.
-- No `next.config` file is in this repo. Do not add one unless you know you need `withPayload` or image config. Verify against current Payload 3 generated layout before inventing one.
+- `next.config.ts` follows Payload's blank template (`withPayload`, Turbopack root). Keep it in sync with that template when you bump Payload.
+- Payload 3.80+ only supports Next `15.2.9+`, `15.3.9+`, `15.4.11+` within those minors, or `16.4.5+`. Next 15.5 is not supported. Check the peer range of `@payloadcms/next` before you bump Next.
 - Admin-generated files (`src/app/(payload)/layout.tsx`, `importMap.js`) say they can be overwritten. Prefer Payload generate commands over hand edits.
-- Live preview links for some globals omit a `/` (`...SITE_URL` + `bside`). Fix only if you are already touching those URLs.
-- Website ISR + build-time redirects mean CMS publish ≠ instant live site.
+- Publish not live in seconds: `REVALIDATION_KEY` must match the website, and the CMS log shows `[revalidateWebsite]` when the POST fails. The Payload save still succeeds.
+- Redirects are read by the website at request time. They are not part of the website image.
