@@ -7,6 +7,7 @@ import { CircleOverviewBlock } from '@/blocks/CircleOverviewBlock';
 import { Content } from '@/blocks/Content';
 import { EventOverviewBlock } from '@/blocks/EventOverviewBlock';
 import { HeadlineBlock } from '@/blocks/Headline';
+import { ImageRow } from '@/blocks/ImageRow';
 import { MediaBlock } from '@/blocks/MediaBlock';
 import { MediaContent } from '@/blocks/MediaContent';
 import { TeaserBlock } from '@/blocks/Teaser';
@@ -82,6 +83,7 @@ const Organisation: CollectionConfig = {
                                 HeadlineBlock,
                                 Content,
                                 MediaBlock,
+                                ImageRow,
                                 MediaContent,
                                 CallToAction,
                                 TeaserBlock,

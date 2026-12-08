@@ -103,7 +103,7 @@ API users: `useAPIKey: true`, no password login. Website `PAYLOAD_API_COLLECTION
 
 Defined under `src/blocks/`. Website renderer is `ReusableBlocks.tsx` in the other repo. Slugs must match exactly:
 
-`callToAction`, `content`, `mediaBlock`, `mediaContent`, `headlineBlock`, `circleOverview`, `eventOverview`, `teaser`, `slider`, `exhibition`.
+`callToAction`, `content`, `mediaBlock`, `imageRow`, `mediaContent`, `headlineBlock`, `circleOverview`, `eventOverview`, `teaser`, `slider`, `exhibition`.
 
 Not every collection allows every block. Circles omit `slider`. `exhibition` exists on circles only. Organisations add `circleOverview`. If you add a block, attach it only where editors need it, then add the website renderer and copy types.
 
