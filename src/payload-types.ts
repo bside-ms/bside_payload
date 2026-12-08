@@ -528,6 +528,46 @@ export interface Circle {
             blockType: 'mediaContent';
           }
         | {
+            title: string;
+            subtitle?: string | null;
+            /**
+             * Leer lassen, wenn noch nicht bekannt.
+             */
+            dateFrom?: string | null;
+            /**
+             * Leer lassen, wenn dauerhaft oder noch nicht bekannt.
+             */
+            dateTo?: string | null;
+            /**
+             * z. B. Café-Wand, Gruppenraum 1
+             */
+            location?: string | null;
+            /**
+             * Die Bilder erscheinen in dieser Reihenfolge nebeneinander
+             */
+            images: {
+              image: string | Media;
+              caption?: string | null;
+              id?: string | null;
+            }[];
+            richText: {
+              [k: string]: unknown;
+            }[];
+            /**
+             * z. B. Instagram oder Webseite der Künstler:in
+             */
+            links?:
+              | {
+                  label: string;
+                  url: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'exhibition';
+          }
+        | {
             headlineTitle: string;
             /**
              * Optional: Der Teaser wird als kleiner Text oberhalb der Überschrift angezeigt.
@@ -1197,6 +1237,32 @@ export interface CirclesSelect<T extends boolean = true> {
               media?: T;
               effects?: T;
               richText?: T;
+              id?: T;
+              blockName?: T;
+            };
+        exhibition?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              dateFrom?: T;
+              dateTo?: T;
+              location?: T;
+              images?:
+                | T
+                | {
+                    image?: T;
+                    caption?: T;
+                    id?: T;
+                  };
+              richText?: T;
+              links?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };
