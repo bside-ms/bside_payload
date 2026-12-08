@@ -5,7 +5,9 @@ import { isUserOrPublished } from '@/access/isUser';
 import { CallToAction } from '@/blocks/CallToAction';
 import { Content } from '@/blocks/Content';
 import { EventOverviewBlock } from '@/blocks/EventOverviewBlock';
+import { Exhibition } from '@/blocks/Exhibition';
 import { HeadlineBlock } from '@/blocks/Headline';
+import { ImageRow } from '@/blocks/ImageRow';
 import { MediaBlock } from '@/blocks/MediaBlock';
 import { MediaContent } from '@/blocks/MediaContent';
 import { TeaserBlock } from '@/blocks/Teaser';
@@ -125,7 +127,17 @@ const Circles: CollectionConfig = {
                             label: 'Inhalt',
                             type: 'blocks',
                             localized: true,
-                            blocks: [HeadlineBlock, Content, MediaBlock, MediaContent, TeaserBlock, CallToAction, EventOverviewBlock],
+                            blocks: [
+                                HeadlineBlock,
+                                Content,
+                                MediaBlock,
+                                ImageRow,
+                                MediaContent,
+                                Exhibition,
+                                TeaserBlock,
+                                CallToAction,
+                                EventOverviewBlock,
+                            ],
                             admin: {
                                 initCollapsed: true,
                             },
