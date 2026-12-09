@@ -12,6 +12,7 @@ import { TeaserBlock } from '@/blocks/Teaser';
 import { createNewsSlug } from '@/utilities/createNewsSlug';
 import formatSlug from '@/utilities/formatSlug';
 import { revalidateAfterChange, revalidateAfterDelete } from '@/utilities/revalidateWebsite';
+import { authorFields, authorFieldsBeforeChangeHook } from '@/fields/authorFields';
 
 const News: CollectionConfig = {
     slug: 'news',
@@ -43,6 +44,7 @@ const News: CollectionConfig = {
     },
 
     hooks: {
+        beforeChange: [authorFieldsBeforeChangeHook],
         afterChange: [revalidateAfterChange],
         afterDelete: [revalidateAfterDelete],
     },
@@ -183,7 +185,7 @@ const News: CollectionConfig = {
             admin: {
                 readOnly: true,
                 position: 'sidebar',
-                description: 'Dieses Feld wird automatisch verwaltet.',
+                components: { Field: '@/components/ReadOnlyTextField#ReadOnlyTextField' },
             },
             hooks: {
                 afterRead: [
@@ -198,6 +200,8 @@ const News: CollectionConfig = {
                 ],
             },
         },
+
+        ...authorFields,
     ],
 };
 

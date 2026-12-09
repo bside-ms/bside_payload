@@ -229,10 +229,9 @@ export interface Event {
   displayOnOrganisation?: boolean | null;
   displayOnCircle?: boolean | null;
   slug?: string | null;
-  /**
-   * Dieses Feld wird automatisch verwaltet.
-   */
   identifier?: string | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -249,6 +248,8 @@ export interface Media {
    * Gib "-" ein, falls es sich um ein rein dekoratives Element handelt
    */
   alt: string;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
   blurhash?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -290,166 +291,19 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "organisations".
+ * via the `definition` "users".
  */
-export interface Organisation {
+export interface User {
   id: string;
-  name: string;
-  shortName: string;
-  layout?:
-    | (
-        | {
-            title: string;
-            /**
-             * Optional: Der Teaser wird als kleiner Text oberhalb der Überschrift angezeigt.
-             */
-            teaser?: string | null;
-            /**
-             * Achtung: Es darf maximal eine Überschrift der Größe H1 geben!
-             */
-            level: 'h1' | 'h2' | 'h3' | 'h4';
-            /**
-             * Dies ist die Größe, die im Browser angezeigt wird.
-             */
-            as: 'h1' | 'h2' | 'h3' | 'h4';
-            backgroundColor: 'white' | 'black';
-            /**
-             * Optional: Kann zur direkten Verlinkung verwendet werden.
-             */
-            anchor?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'headlineBlock';
-          }
-        | {
-            backgroundColor: 'white' | 'black';
-            backgroundWidth: 'full' | 'block';
-            columns: {
-              /**
-               *
-               *                             Nur bei erster Spalte in jeweiligem Layout-Element relevant. Bei "Ganze Breite" ist nur eine Spalte
-               *                             im Element zulässig. Bei "Halbe Seite" und "Zwei Drittel" müssen es zwei, bei "Ein Drittel"
-               *                             drei Spalten sein.
-               *
-               */
-              width: 'full' | 'half' | 'oneThird' | 'twoThirds';
-              richText: {
-                [k: string]: unknown;
-              }[];
-              id?: string | null;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'content';
-          }
-        | {
-            /**
-             * ToDo: Beschreibungstext einfügen.
-             */
-            media: string | Media;
-            size: 'normal' | 'wide' | 'event';
-            effects?: ('blur' | 'grayscale' | 'desaturated' | 'darker')[] | null;
-            caption?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'mediaBlock';
-          }
-        | {
-            headline?: string | null;
-            /**
-             * Die Bilder erscheinen in dieser Reihenfolge nebeneinander. Ein Klick öffnet sie groß.
-             */
-            images: {
-              image: string | Media;
-              caption?: string | null;
-              id?: string | null;
-            }[];
-            /**
-             * Originalformat zeigt die Bilder vollständig, Quadratisch schneidet sie für ein ruhiges Raster zu.
-             */
-            appearance: 'original' | 'square';
-            width: 'normal' | 'full';
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'imageRow';
-          }
-        | {
-            alignment: 'contentOnLeft' | 'contentOnRight' | 'contentOnBottom';
-            backgroundColor: 'white' | 'black';
-            headline?: string | null;
-            /**
-             * ToDo: Beschreibung einfügen.
-             */
-            media: string | Media;
-            effects?: ('blur' | 'grayscale' | 'desaturated' | 'darker')[] | null;
-            richText: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'mediaContent';
-          }
-        | {
-            title?: string | null;
-            text: string;
-            href: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'callToAction';
-          }
-        | {
-            headlineTitle: string;
-            /**
-             * Optional: Der Teaser wird als kleiner Text oberhalb der Überschrift angezeigt.
-             */
-            headlineTeaser?: string | null;
-            /**
-             * Wird dieser Haken gesetzt, wird das Bild auf der linken Seite angezeigt
-             */
-            reversed?: boolean | null;
-            linkText: string;
-            linkHref: string;
-            /**
-             * ToDo: Beschreibung einfügen.
-             */
-            image: string | Media;
-            richText: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'teaser';
-          }
-        | {
-            title: string;
-            eventSide: 'textLeft' | 'textRight';
-            richText: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'eventOverview';
-          }
-        | {
-            title: string;
-            circleSide: 'textLeft' | 'textRight';
-            richText: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'circleOverview';
-          }
-      )[]
-    | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-  };
-  hiddenType?: string | null;
+  email: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  roles: ('public' | 'editor' | 'organisator' | 'admin')[];
+  circles?: (string | Circle)[] | null;
+  sub?: string | null;
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -648,10 +502,177 @@ export interface Circle {
           }
       )[]
     | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
   meta?: {
     title?: string | null;
     description?: string | null;
   };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organisations".
+ */
+export interface Organisation {
+  id: string;
+  name: string;
+  shortName: string;
+  layout?:
+    | (
+        | {
+            title: string;
+            /**
+             * Optional: Der Teaser wird als kleiner Text oberhalb der Überschrift angezeigt.
+             */
+            teaser?: string | null;
+            /**
+             * Achtung: Es darf maximal eine Überschrift der Größe H1 geben!
+             */
+            level: 'h1' | 'h2' | 'h3' | 'h4';
+            /**
+             * Dies ist die Größe, die im Browser angezeigt wird.
+             */
+            as: 'h1' | 'h2' | 'h3' | 'h4';
+            backgroundColor: 'white' | 'black';
+            /**
+             * Optional: Kann zur direkten Verlinkung verwendet werden.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'headlineBlock';
+          }
+        | {
+            backgroundColor: 'white' | 'black';
+            backgroundWidth: 'full' | 'block';
+            columns: {
+              /**
+               *
+               *                             Nur bei erster Spalte in jeweiligem Layout-Element relevant. Bei "Ganze Breite" ist nur eine Spalte
+               *                             im Element zulässig. Bei "Halbe Seite" und "Zwei Drittel" müssen es zwei, bei "Ein Drittel"
+               *                             drei Spalten sein.
+               *
+               */
+              width: 'full' | 'half' | 'oneThird' | 'twoThirds';
+              richText: {
+                [k: string]: unknown;
+              }[];
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'content';
+          }
+        | {
+            /**
+             * ToDo: Beschreibungstext einfügen.
+             */
+            media: string | Media;
+            size: 'normal' | 'wide' | 'event';
+            effects?: ('blur' | 'grayscale' | 'desaturated' | 'darker')[] | null;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'mediaBlock';
+          }
+        | {
+            headline?: string | null;
+            /**
+             * Die Bilder erscheinen in dieser Reihenfolge nebeneinander. Ein Klick öffnet sie groß.
+             */
+            images: {
+              image: string | Media;
+              caption?: string | null;
+              id?: string | null;
+            }[];
+            /**
+             * Originalformat zeigt die Bilder vollständig, Quadratisch schneidet sie für ein ruhiges Raster zu.
+             */
+            appearance: 'original' | 'square';
+            width: 'normal' | 'full';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageRow';
+          }
+        | {
+            alignment: 'contentOnLeft' | 'contentOnRight' | 'contentOnBottom';
+            backgroundColor: 'white' | 'black';
+            headline?: string | null;
+            /**
+             * ToDo: Beschreibung einfügen.
+             */
+            media: string | Media;
+            effects?: ('blur' | 'grayscale' | 'desaturated' | 'darker')[] | null;
+            richText: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'mediaContent';
+          }
+        | {
+            title?: string | null;
+            text: string;
+            href: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'callToAction';
+          }
+        | {
+            headlineTitle: string;
+            /**
+             * Optional: Der Teaser wird als kleiner Text oberhalb der Überschrift angezeigt.
+             */
+            headlineTeaser?: string | null;
+            /**
+             * Wird dieser Haken gesetzt, wird das Bild auf der linken Seite angezeigt
+             */
+            reversed?: boolean | null;
+            linkText: string;
+            linkHref: string;
+            /**
+             * ToDo: Beschreibung einfügen.
+             */
+            image: string | Media;
+            richText: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'teaser';
+          }
+        | {
+            title: string;
+            eventSide: 'textLeft' | 'textRight';
+            richText: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'eventOverview';
+          }
+        | {
+            title: string;
+            circleSide: 'textLeft' | 'textRight';
+            richText: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'circleOverview';
+          }
+      )[]
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  hiddenType?: string | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -816,10 +837,9 @@ export interface News {
           }
       )[]
     | null;
-  /**
-   * Dieses Feld wird automatisch verwaltet.
-   */
   identifier?: string | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -981,6 +1001,8 @@ export interface Page {
           }
       )[]
     | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
   parent?: (string | null) | Page;
   breadcrumbs?:
     | {
@@ -1009,6 +1031,8 @@ export interface ContactForm {
   message: string;
   sendCopyToSender?: string | null;
   recipient: string;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1020,6 +1044,8 @@ export interface ContactForm {
 export interface NotFoundPage {
   id: string;
   slug: string;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1071,22 +1097,6 @@ export interface Redirect {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: string;
-  email: string;
-  firstName?: string | null;
-  lastName?: string | null;
-  roles: ('public' | 'editor' | 'organisator' | 'admin')[];
-  circles?: (string | Circle)[] | null;
-  sub?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1230,6 +1240,8 @@ export interface EventsSelect<T extends boolean = true> {
   displayOnCircle?: T;
   slug?: T;
   identifier?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1371,6 +1383,8 @@ export interface CirclesSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  createdBy?: T;
+  updatedBy?: T;
   meta?:
     | T
     | {
@@ -1504,6 +1518,8 @@ export interface OrganisationsSelect<T extends boolean = true> {
         description?: T;
       };
   hiddenType?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1514,6 +1530,8 @@ export interface OrganisationsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  createdBy?: T;
+  updatedBy?: T;
   blurhash?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1672,6 +1690,8 @@ export interface NewsSelect<T extends boolean = true> {
             };
       };
   identifier?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1797,6 +1817,8 @@ export interface PagesSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  createdBy?: T;
+  updatedBy?: T;
   parent?: T;
   breadcrumbs?:
     | T
@@ -1826,6 +1848,8 @@ export interface ContactFormsSelect<T extends boolean = true> {
   message?: T;
   sendCopyToSender?: T;
   recipient?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1836,6 +1860,8 @@ export interface ContactFormsSelect<T extends boolean = true> {
  */
 export interface NotFoundPagesSelect<T extends boolean = true> {
   slug?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

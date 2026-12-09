@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload';
 import { isAdmin } from '@/access/isAdmin';
 import { isUser } from '@/access/isUser';
 import { fileURLToPath } from 'url';
+import { authorFields, authorFieldsBeforeChangeHook } from '@/fields/authorFields';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -57,6 +58,10 @@ const Media: CollectionConfig = {
     },
 
     // Base fields for file information and imageSizes are inherited from upload collection.
+    hooks: {
+        beforeChange: [authorFieldsBeforeChangeHook],
+    },
+
     fields: [
         {
             name: 'alt',
@@ -67,6 +72,8 @@ const Media: CollectionConfig = {
                 description: 'Gib "-" ein, falls es sich um ein rein dekoratives Element handelt',
             },
         },
+
+        ...authorFields,
     ],
 };
 

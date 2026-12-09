@@ -13,6 +13,7 @@ import { Slider } from '@/blocks/Slider';
 import { TeaserBlock } from '@/blocks/Teaser';
 import { slugField } from '@/fields/slug';
 import { revalidateAfterChange, revalidateAfterDelete } from '@/utilities/revalidateWebsite';
+import { authorFields, authorFieldsBeforeChangeHook } from '@/fields/authorFields';
 
 const Pages: CollectionConfig = {
     slug: 'pages',
@@ -45,6 +46,7 @@ const Pages: CollectionConfig = {
     },
 
     hooks: {
+        beforeChange: [authorFieldsBeforeChangeHook],
         afterChange: [revalidateAfterChange],
         afterDelete: [revalidateAfterDelete],
     },
@@ -72,6 +74,8 @@ const Pages: CollectionConfig = {
                 initCollapsed: true,
             },
         },
+
+        ...authorFields,
     ],
 };
 

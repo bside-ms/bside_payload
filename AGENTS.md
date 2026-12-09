@@ -213,6 +213,7 @@ Do not use `db push` as a substitute for a migration if existing production docu
 
 ## Decision rules
 
+- Write code comments in English, never in German. Editor-facing admin labels and texts stay German.
 - If the website must render it, it belongs in a collection/global/block, not as a one-off Next page with hardcoded German copy. Exception: a few marketing/donation pages already live only in the website repo.
 - Access: default to published-for-anonymous, authenticated-for-drafts. Do not lock down published `read` without a website API-key plan.
 - Do not enable GraphQL.
