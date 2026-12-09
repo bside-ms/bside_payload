@@ -6,6 +6,7 @@ import richText from '@/fields/richText';
 import { slugField } from '@/fields/slug';
 import createEventSlug from '@/utilities/createEventSlug';
 import { revalidateAfterChange, revalidateAfterDelete } from '@/utilities/revalidateWebsite';
+import { authorFields, authorFieldsBeforeChangeHook } from '@/fields/authorFields';
 
 const Events: CollectionConfig = {
     slug: 'events',
@@ -38,6 +39,7 @@ const Events: CollectionConfig = {
     },
 
     hooks: {
+        beforeChange: [authorFieldsBeforeChangeHook],
         afterChange: [revalidateAfterChange],
         afterDelete: [revalidateAfterDelete],
     },
@@ -249,7 +251,7 @@ const Events: CollectionConfig = {
             admin: {
                 readOnly: true,
                 position: 'sidebar',
-                description: 'Dieses Feld wird automatisch verwaltet.',
+                components: { Field: '@/components/ReadOnlyTextField#ReadOnlyTextField' },
             },
             hooks: {
                 afterRead: [
@@ -264,6 +266,8 @@ const Events: CollectionConfig = {
                 ],
             },
         },
+
+        ...authorFields,
     ],
 };
 

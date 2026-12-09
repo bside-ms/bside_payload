@@ -12,6 +12,7 @@ import { MediaBlock } from '@/blocks/MediaBlock';
 import { MediaContent } from '@/blocks/MediaContent';
 import { TeaserBlock } from '@/blocks/Teaser';
 import { revalidateAfterChange, revalidateAfterDelete } from '@/utilities/revalidateWebsite';
+import { authorFields, authorFieldsBeforeChangeHook } from '@/fields/authorFields';
 
 const Organisation: CollectionConfig = {
     slug: 'organisations',
@@ -39,6 +40,7 @@ const Organisation: CollectionConfig = {
     },
 
     hooks: {
+        beforeChange: [authorFieldsBeforeChangeHook],
         afterChange: [revalidateAfterChange],
         afterDelete: [revalidateAfterDelete],
     },
@@ -105,6 +107,8 @@ const Organisation: CollectionConfig = {
             hidden: true,
             defaultValue: 'organisation',
         },
+
+        ...authorFields,
     ],
 };
 

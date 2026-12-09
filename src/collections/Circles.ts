@@ -13,6 +13,7 @@ import { MediaContent } from '@/blocks/MediaContent';
 import { TeaserBlock } from '@/blocks/Teaser';
 import kebabCase from 'lodash-es/kebabCase';
 import { revalidateAfterChange, revalidateAfterDelete } from '@/utilities/revalidateWebsite';
+import { authorFields, authorFieldsBeforeChangeHook } from '@/fields/authorFields';
 
 const Circles: CollectionConfig = {
     slug: 'circles',
@@ -45,6 +46,7 @@ const Circles: CollectionConfig = {
     },
 
     hooks: {
+        beforeChange: [authorFieldsBeforeChangeHook],
         afterChange: [revalidateAfterChange],
         afterDelete: [revalidateAfterDelete],
     },
@@ -146,6 +148,8 @@ const Circles: CollectionConfig = {
                 },
             ],
         },
+
+        ...authorFields,
     ],
 };
 
