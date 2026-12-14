@@ -9,6 +9,7 @@ import { HeadlineBlock } from '@/blocks/Headline';
 import { ImageRow } from '@/blocks/ImageRow';
 import { MediaBlock } from '@/blocks/MediaBlock';
 import { MediaContent } from '@/blocks/MediaContent';
+import { RoomOverview } from '@/blocks/RoomOverview';
 import { Slider } from '@/blocks/Slider';
 import { TeaserBlock } from '@/blocks/Teaser';
 import { slugField } from '@/fields/slug';
@@ -69,7 +70,18 @@ const Pages: CollectionConfig = {
             label: 'Inhalt',
             type: 'blocks',
             localized: true,
-            blocks: [HeadlineBlock, Content, MediaBlock, ImageRow, MediaContent, CallToAction, TeaserBlock, EventOverviewBlock, Slider],
+            blocks: [
+                HeadlineBlock,
+                Content,
+                MediaBlock,
+                ImageRow,
+                MediaContent,
+                CallToAction,
+                TeaserBlock,
+                EventOverviewBlock,
+                RoomOverview,
+                Slider,
+            ],
             admin: {
                 initCollapsed: true,
             },
