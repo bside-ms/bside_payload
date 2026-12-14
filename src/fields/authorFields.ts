@@ -35,8 +35,14 @@ export const authorFields: Field[] = [
 ];
 
 export const authorFieldsBeforeChangeHook: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
-    // API users (collection `api-users`) are not `users` and must not be recorded as authors.
-    const userId = req.user?.collection === 'users' ? req.user.id : undefined;
+    const userId =
+        req.user?.collection === 'users'
+            ? req.user.id
+            : req.user?.collection === 'api-users'
+              ? typeof req.user.actAsUser === 'string'
+                  ? req.user.actAsUser
+                  : req.user.actAsUser?.id
+              : undefined;
 
     if (!userId) {
         return data;

@@ -1056,6 +1056,12 @@ export interface NotFoundPage {
  */
 export interface ApiUser {
   id: string;
+  name?: string | null;
+  /**
+   * Optional: wird bei Änderungen über diesen API-Key als „Erstellt von“ / „Aktualisiert von“ eingetragen.
+   */
+  actAsUser?: (string | null) | User;
+  roles: ('public' | 'editor' | 'organisator' | 'admin')[];
   updatedAt: string;
   createdAt: string;
   enableAPIKey?: boolean | null;
@@ -1871,6 +1877,9 @@ export interface NotFoundPagesSelect<T extends boolean = true> {
  * via the `definition` "api-users_select".
  */
 export interface ApiUsersSelect<T extends boolean = true> {
+  name?: T;
+  actAsUser?: T;
+  roles?: T;
   updatedAt?: T;
   createdAt?: T;
   enableAPIKey?: T;
